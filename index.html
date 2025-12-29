@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Login do Chat</title>
+
+<style>
+body {
+    background: #f0f2f5;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.box {
+    background: white;
+    padding: 25px;
+    width: 350px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #4a76a8;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #3b5f87;
+}
+
+.link {
+    margin-top: 10px;
+    text-align: center;
+    cursor: pointer;
+    color: #4a76a8;
+}
+</style>
+</head>
+<body>
+
+<div class="box" id="login-box">
+    <h2>Entrar no Chat</h2>
+    <input type="email" id="login-email" placeholder="Email">
+    <input type="password" id="login-senha" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <div class="link" onclick="mostrarCadastro()">Criar conta</div>
+</div>
+
+<div class="box" id="cadastro-box" style="display:none;">
+    <h2>Cadastrar</h2>
+    <input type="text" id="cad-nome" placeholder="Nome">
+    <input type="email" id="cad-email" placeholder="Email">
+    <input type="password" id="cad-senha" placeholder="Senha">
+    <button onclick="cadastrar()">Cadastrar</button>
+    <div class="link" onclick="mostrarLogin()">Já tenho conta</div>
+</div>
+
+<script>
+function mostrarCadastro() {
+    document.getElementById("login-box").style.display = "none";
+    document.getElementById("cadastro-box").style.display = "block";
+}
+
+function mostrarLogin() {
+    document.getElementById("cadastro-box").style.display = "none";
+    document.getElementById("login-box").style.display = "block";
+}
+
+function cadastrar() {
+    const nome = document.getElementById("cad-nome").value;
+    const email = document.getElementById("cad-email").value;
+    const senha = document.getElementById("cad-senha").value;
+
+    fetch("cadastro.php", {
+        method: "POST",
+        body: new URLSearchParams({ nome, email, senha })
+    })
+    .then(r => r.text())
+    .then(res => {
+        if (res === "OK") {
+            alert("Cadastro realizado!");
+            mostrarLogin();
+        } else {
+            alert("Erro ao cadastrar");
+        }
+    });
+}
+
+function login() {
+    const email = document.getElementById("login-email").value;
+    const senha = document.getElementById("login-senha").value;
+
+    fetch("login.php", {
+        method: "POST",
+        body: new URLSearchParams({ email, senha })
+    })
+    .then(r => r.text())
+    .then(nome => {
+        if (nome !== "ERRO") {
+            // Redireciona para o chat com o nome do usuário
+            window.location.href = "client.php?user=" + encodeURIComponent(nome);
+        } else {
+            alert("Email ou senha incorretos");
+        }
+    });
+}
+</script>
+
+</body>
+</html>
